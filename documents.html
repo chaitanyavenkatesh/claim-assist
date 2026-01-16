@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Checklist - ClaimAssist</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link rel="stylesheet" href="assets/css/forms.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">ClaimAssist</div>
+
+            <nav class="sidebar-nav">
+                <h4>Menu</h4>
+                <a href="dashboard.html" class="nav-item">
+                    <span>📊</span> Dashboard
+                </a>
+                <a href="submit-claim.html" class="nav-item">
+                    <span>➕</span> Submit Claim
+                </a>
+                <a href="track-claims.html" class="nav-item">
+                    <span>📋</span> Track Claims
+                </a>
+                <a href="documents.html" class="nav-item active">
+                    <span>📁</span> Document Checklist
+                </a>
+                <a href="hospitals.html" class="nav-item">
+                    <span>🏥</span> Find Hospitals
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <span>👤</span> Profile
+                </a>
+            </nav>
+
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">U</div>
+                <div>
+                    <strong style="display: block;" id="userName">User</strong>
+                    <small style="color: var(--secondary); cursor: pointer;" onclick="Auth.logout()">Logout</small>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h2 class="mb-2">Document Checklist</h2>
+
+            <div class="card">
+                <div class="form-group">
+                    <label class="form-label">Select Claim Type to View Checklist</label>
+                    <select id="claimType" class="form-control" onchange="loadChecklist()">
+                        <option value="hospitalization">General Hospitalization</option>
+                        <option value="accident">Accident / Emergency</option>
+                        <option value="surgery">Planned Surgery</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="card" id="checklistCard">
+                <h3 class="mb-2">Required Documents</h3>
+                <div id="checklistItems">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="card">
+                <h3 class="mb-2">Upload Pending Documents</h3>
+                <p class="text-secondary mb-2">Select a claim to attach documents to:</p>
+                <select id="claimSelect" class="form-control mb-2">
+                    <!-- Populated by JS -->
+                </select>
+                <div class="file-upload" onclick="document.getElementById('docUpload').click()">
+                    <p>Click to upload documents</p>
+                    <input type="file" id="docUpload" style="display: none">
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/claims.js"></script>
+    <script>
+        const currentUser = Auth.checkAuth();
+        document.getElementById('userName').textContent = currentUser.username;
+        document.getElementById('userAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+
+        const loadChecklist = () => {
+            const type = document.getElementById('claimType').value;
+            const docs = Claims.getRequiredDocuments(type);
+
+            const container = document.getElementById('checklistItems');
+            container.innerHTML = '';
+
+            docs.forEach(doc => {
+                const item = document.createElement('div');
+                item.className = 'd-flex items-center gap-2 mb-2 p-2';
+                item.style.background = 'var(--gray-100)';
+                item.style.borderRadius = 'var(--radius)';
+
+                item.innerHTML = `
+                    <div style="width: 24px; height: 24px; background: white; border: 2px solid var(--secondary); border-radius: 50%;"></div>
+                    <div>
+                        <strong>${doc.name}</strong>
+                        ${doc.required ? '<span style="color: var(--danger); font-size: 0.8rem; margin-left: 0.5rem;">*Required</span>' : ''}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        };
+
+        const loadClaims = () => {
+            const claims = Claims.getUserClaims();
+            const select = document.getElementById('claimSelect');
+            if (claims.length === 0) {
+                select.innerHTML = '<option>No active claims found</option>';
+                select.disabled = true;
+            } else {
+                claims.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.id;
+                    opt.textContent = `Claim #${c.id.substr(1, 6).toUpperCase()} - ${c.hospital_name}`;
+                    select.appendChild(opt);
+                });
+            }
+        };
+
+        loadChecklist();
+        loadClaims();
+
+        document.getElementById('docUpload').addEventListener('change', () => {
+            Utils.showToast('Document uploaded successfully!', 'success');
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Emergency Claim Assistant</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/forms.css">
+</head>
+
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Create Account</h1>
+                <p class="text-secondary">Join us to secure your health future</p>
+            </div>
+
+            <form id="registerForm" novalidate>
+                <div class="form-group">
+                    <label for="username" class="form-label">Full Name</label>
+                    <input type="text" id="username" name="username" class="form-control" required
+                        placeholder="John Doe">
+                    <div class="invalid-feedback">Full Name is required.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" required
+                        placeholder="name@example.com">
+                    <div class="invalid-feedback">Please enter a valid email address.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" required
+                        data-validate="password" placeholder="Min 6 characters">
+                    <div class="invalid-feedback">Password must be at least 6 characters.</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword" class="form-label">Confirm Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" class="form-control" required
+                        data-validate="match" data-match-target="password" placeholder="Confirm your password">
+                    <div class="invalid-feedback">Passwords do not match.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-group">
+                        <input type="checkbox" required> I agree to the <a href="#">Terms & Conditions</a>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%">Create Account</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Already have an account? <a href="index.html">Sign In</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/validation.js"></script>
+    <script>
+        Auth.redirectIfLoggedIn();
+
+        const registerForm = document.getElementById('registerForm');
+        Validation.attach(registerForm);
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (Validation.validateForm(registerForm)) {
+                const username = document.getElementById('username').value;
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+
+                try {
+                    const btn = registerForm.querySelector('button');
+                    btn.textContent = 'Creating Account...';
+                    btn.disabled = true;
+
+                    await Auth.register({ username, email, password });
+                    await Auth.login(email, password);
+
+                    Utils.showToast('Account created successfully!', 'success');
+                    setTimeout(() => window.location.href = 'dashboard.html', 1000);
+
+                } catch (error) {
+                    Utils.showToast(error.message, 'error');
+                    registerForm.querySelector('button').textContent = 'Create Account';
+                    registerForm.querySelector('button').disabled = false;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>

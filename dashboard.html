@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Emergency Claim Assistant</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">ClaimAssist</div>
+
+            <nav class="sidebar-nav">
+                <h4>Menu</h4>
+                <a href="dashboard.html" class="nav-item active">
+                    <span>📊</span> Dashboard
+                </a>
+                <a href="submit-claim.html" class="nav-item">
+                    <span>➕</span> Submit Claim
+                </a>
+                <a href="track-claims.html" class="nav-item">
+                    <span>📋</span> Track Claims
+                </a>
+                <a href="documents.html" class="nav-item">
+                    <span>📁</span> Document Checklist
+                </a>
+                <a href="hospitals.html" class="nav-item">
+                    <span>🏥</span> Find Hospitals
+                </a>
+                <a href="profile.html" class="nav-item">
+                    <span>👤</span> Profile
+                </a>
+            </nav>
+
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">U</div>
+                <div style="flex: 1; overflow: hidden;">
+                    <strong style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"
+                        id="userName">User</strong>
+                    <small style="color: var(--secondary); cursor: pointer;" onclick="Auth.logout()">Logout</small>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="d-flex justify-between items-center mb-2">
+                <h2>Dashboard Overview</h2>
+                <a href="submit-claim.html" class="btn btn-primary">New Claim</a>
+            </header>
+
+            <!-- Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Active Claims</div>
+                        <div class="stat-value" id="activeClaimsCount">0</div>
+                        <div class="text-sm text-secondary">In progress</div>
+                    </div>
+                    <div class="stat-icon">📄</div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Total Amount</div>
+                        <div class="stat-value" id="totalAmount">₹0</div>
+                        <div class="text-sm text-secondary">Claimed Value</div>
+                    </div>
+                    <div class="stat-icon">💰</div>
+                </div>
+                <div class="stat-card">
+                    <div>
+                        <div class="stat-label">Pending Actions</div>
+                        <div class="stat-value" id="pendingAmount">0</div>
+                        <div class="text-sm text-secondary">Docs required</div>
+                    </div>
+                    <div class="stat-icon">⚠️</div>
+                </div>
+            </div>
+
+            <!-- Recent Claims -->
+            <div class="table-container">
+                <div style="padding: 1.5rem; border-bottom: 1px solid var(--gray-100);">
+                    <h3>Recent Claims</h3>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Claim ID</th>
+                            <th>Date</th>
+                            <th>Hospital</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentClaimsParams">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/claims.js"></script>
+    <script>
+        // Auth Check
+        const currentUser = Auth.checkAuth();
+
+        // Update User Profile UI
+        document.getElementById('userName').textContent = currentUser.username;
+        document.getElementById('userAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+
+        // Load Dashboard Data
+        const loadDashboard = () => {
+            const claims = Claims.getUserClaims();
+
+            // Stats
+            const active = claims.filter(c => ['submitted', 'under_review'].includes(c.status)).length;
+            const total = claims.reduce((sum, c) => sum + parseFloat(c.claim_amount || 0), 0);
+
+            document.getElementById('activeClaimsCount').textContent = active;
+            document.getElementById('totalAmount').textContent = Utils.formatCurrency(total);
+
+            // Recent Claims Table
+            const tbody = document.getElementById('recentClaimsParams');
+            if (claims.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center" style="padding: 2rem;">No claims found. <a href="submit-claim.html">Submit your first claim</a></td></tr>';
+            } else {
+                tbody.innerHTML = claims.slice(0, 5).map(c => `
+                    <tr>
+                        <td>#${c.id.substr(1, 6).toUpperCase()}</td>
+                        <td>${Utils.formatDate(c.incident_date)}</td>
+                        <td>${c.hospital_name || 'Unknown'}</td>
+                        <td>${Utils.formatCurrency(c.claim_amount)}</td>
+                        <td><span class="status-badge status-${c.status === 'under_review' ? 'review' : c.status}">${c.status.replace('_', ' ').toUpperCase()}</span></td>
+                    </tr>
+                `).join('');
+            }
+        };
+
+        loadDashboard();
+    </script>
+</body>
+
+</html>

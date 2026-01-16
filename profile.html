@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - ClaimAssist</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/dashboard.css">
+    <link rel="stylesheet" href="assets/css/forms.css">
+</head>
+
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">ClaimAssist</div>
+            <nav class="sidebar-nav">
+                <h4>Menu</h4>
+                <a href="dashboard.html" class="nav-item"><span>📊</span> Dashboard</a>
+                <a href="submit-claim.html" class="nav-item"><span>➕</span> Submit Claim</a>
+                <a href="track-claims.html" class="nav-item"><span>📋</span> Track Claims</a>
+                <a href="documents.html" class="nav-item"><span>📁</span> Document Checklist</a>
+                <a href="hospitals.html" class="nav-item"><span>🏥</span> Find Hospitals</a>
+                <a href="profile.html" class="nav-item active"><span>👤</span> Profile</a>
+            </nav>
+            <div class="user-profile">
+                <div class="avatar" id="userAvatar">U</div>
+                <div><strong style="display: block;" id="userName">User</strong><small
+                        style="color: var(--secondary); cursor: pointer;" onclick="Auth.logout()">Logout</small></div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <h2 class="mb-2">My Profile</h2>
+
+            <div class="card" style="max-width: 600px;">
+                <form id="profileForm">
+                    <div class="form-group text-center mb-2">
+                        <div style="width: 80px; height: 80px; background: var(--primary); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto;"
+                            id="profileAvatar">U</div>
+                        <div class="mt-1 text-secondary" id="profileEmail">user@example.com</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" id="fullName" class="form-control" name="username">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" id="contentPhone" class="form-control" name="phone"
+                            placeholder="+1 234 567 8900">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-control" name="address" rows="3"
+                            placeholder="Enter your full address"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-danger" onclick="Auth.logout()" style="float: right;">Sign
+                        Out</button>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script>
+        const currentUser = Auth.checkAuth();
+        document.getElementById('userName').textContent = currentUser.username;
+        document.getElementById('userAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+
+        // Populate profile
+        document.getElementById('profileAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+        document.getElementById('profileEmail').textContent = currentUser.email;
+        document.getElementById('fullName').value = currentUser.username;
+
+        // Mock profile saving
+        document.getElementById('profileForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            // In a real app we would update the user record in localStorage
+            // For now, just show a toast
+            Utils.showToast('Profile updated successfully!', 'success');
+        });
+    </script>
+</body>
+
+</html>

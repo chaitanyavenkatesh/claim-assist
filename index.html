@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Emergency Claim Assistant</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/forms.css">
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Welcome Back</h1>
+                <p class="text-secondary">Sign in to manage your medical claims</p>
+            </div>
+            
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label for="email" class="form-label">Email Address</label>
+                    <input type="email" id="email" name="email" class="form-control" required placeholder="name@example.com">
+                    <div class="invalid-feedback">Please enter a valid email address.</div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password" class="form-label">Password</label>
+                    <input type="password" id="password" name="password" class="form-control" required placeholder="Enter your password">
+                    <div class="invalid-feedback">Password is required.</div>
+                </div>
+
+                <div class="form-group checkbox-group justify-between">
+                    <label class="checkbox-group">
+                        <input type="checkbox" id="remember"> Remember me
+                    </label>
+                    <a href="#" class="text-sm">Forgot valid password?</a>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%">Sign In</button>
+            </form>
+
+            <div class="auth-footer">
+                <p>Don't have an account? <a href="register.html">Create Account</a></p>
+                <p class="mt-2 text-sm text-secondary">Demo Credentials:<br>user@example.com / password123</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="assets/js/utils.js"></script>
+    <script src="assets/js/storage.js"></script>
+    <script src="assets/js/data.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/validation.js"></script>
+    <script>
+        // Check if already logged in
+        Auth.redirectIfLoggedIn();
+
+        const loginForm = document.getElementById('loginForm');
+        
+        // Setup validation
+        Validation.attach(loginForm);
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (Validation.validateForm(loginForm)) {
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                
+                try {
+                    const btn = loginForm.querySelector('button');
+                    const originalText = btn.textContent;
+                    btn.textContent = 'Signing in...';
+                    btn.disabled = true;
+
+                    /* 
+                        Auto-register if demo user doesn't exist for convenience 
+                        This is a Hack for smoother demo experience
+                    */
+                    try {
+                         await Auth.login(email, password);
+                    } catch (err) {
+                        if (email === 'user@example.com' && password === 'password123') {
+                            await Auth.register({username: 'Demo User', email, password});
+                            await Auth.login(email, password);
+                        } else {
+                            throw err;
+                        }
+                    }
+
+                    Utils.showToast('Login successful! Redirecting...', 'success');
+                    setTimeout(() => window.location.href = 'dashboard.html', 1000);
+                    
+                } catch (error) {
+                    Utils.showToast(error.message, 'error');
+                    loginForm.querySelector('button').textContent = 'Sign In';
+                    loginForm.querySelector('button').disabled = false;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
